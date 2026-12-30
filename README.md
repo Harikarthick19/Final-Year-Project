@@ -1,4 +1,4 @@
-# Sarbajira LogiCore — Enterprise Warehouse Shipment Tracking & Logistics Platform
+# Final Year Project — Enterprise Warehouse Shipment Tracking & Logistics Platform
 
 **Organization:** Sarbajira Software Systems  
 **Category:** Enterprise Logistics SaaS  

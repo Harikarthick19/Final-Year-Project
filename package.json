@@ -1,8 +1,8 @@
 {
-  "name": "sarbajira-logicore",
+  "name": "final-year-project",
   "version": "0.1.0",
   "private": true,
-  "description": "Enterprise AI-Powered Warehouse Shipment Tracking & Logistics Management Platform by Sarbajira Software Systems",
+  "description": "Final Year Project — Enterprise AI-Powered Warehouse Shipment Tracking & Logistics Management Platform",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
