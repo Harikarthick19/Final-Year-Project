@@ -67,7 +67,7 @@ export default function AnalyticsPage() {
   if (!mounted) return null;
 
   const handleExport = () => {
-    exportRowsToCsv("sarbajira-warehouse-analytics.csv", snap.warehouseStats);
+    exportRowsToCsv("logicore-warehouse-analytics.csv", snap.warehouseStats);
   };
 
   return (

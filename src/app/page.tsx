@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, Search } from "lucide-react";
+import { AuthBackgroundVideo } from "@/components/auth/AuthBackgroundVideo";
 import { PublicHeader } from "@/components/layout/PublicHeader";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ParcelCube3D } from "@/components/ui/parcel-cube-3d";
 import { useMounted } from "@/hooks/useMounted";
 import { useLogisticsStore } from "@/stores/logisticsStore";
 
@@ -29,73 +29,98 @@ export default function CustomerHomePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F5F7] dark:bg-[#101114]">
-      <PublicHeader />
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden text-white">
+      <AuthBackgroundVideo variant="customer" />
+      <PublicHeader variant="overlay" />
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-16 text-center">
+      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-12 text-center">
+        {/* Interactive 3D Isometric Glass Parcel Cube */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="w-full space-y-6"
+          initial={{ scale: 0.92, y: 6 }}
+          animate={{ scale: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
         >
-          <h1 className="font-display text-4xl font-bold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-5xl">
-            Your shipment. Always in sight.
+          <ParcelCube3D />
+        </motion.div>
+
+        <motion.div
+          initial={{ y: 10 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.4, delay: 0.05 }}
+          className="mt-2 space-y-2.5"
+        >
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-5xl">
+            Track your{" "}
+            <span className="bg-gradient-to-r from-sky-300 via-white to-cyan-200 bg-clip-text text-transparent">
+              parcel.
+            </span>
           </h1>
-
-          <p className="mx-auto max-w-xl text-base text-[#6E6E73] dark:text-[#A1A1AA] sm:text-lg">
-            Track your parcel from the warehouse to your doorstep.
+          <p className="text-sm text-slate-200/90 sm:text-base">
+            Enter your tracking ID or order number for live delivery updates.
           </p>
+        </motion.div>
 
-          <form
-            onSubmit={handleTrack}
-            className="mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl border border-[#E5E5EA] bg-white p-2.5 shadow-sm dark:border-[#2A2D34] dark:bg-[#1A1C20] sm:flex-row"
-          >
+        {/* Minimal Floating 3D Capsule Search Bar */}
+        <motion.form
+          onSubmit={handleTrack}
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.45, delay: 0.1 }}
+          className="group relative mt-8 w-full"
+        >
+          {/* Ambient 3D floor reflection */}
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-3 left-1/2 h-6 w-4/5 -translate-x-1/2 rounded-full bg-sky-400/25 blur-xl transition-opacity duration-300 group-focus-within:opacity-100"
+          />
+
+          <div className="relative flex flex-col gap-2 rounded-3xl border border-white/25 bg-slate-950/60 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65)] backdrop-blur-2xl transition-all duration-300 focus-within:border-sky-300/60 sm:flex-row sm:items-center sm:rounded-full">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-3.5 h-5 w-5 text-[#6E6E73]" />
-              <Input
+              <Search className="pointer-events-none absolute left-4 top-3.5 h-4.5 w-4.5 text-sky-300" />
+              <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Enter your tracking ID or order ID"
-                className="h-12 border-0 bg-transparent pl-11 text-base shadow-none focus-visible:ring-0"
+                placeholder="Enter tracking ID or order ID"
                 aria-label="Tracking ID or order ID"
+                className="h-11 w-full rounded-full bg-transparent pr-4 pl-11 text-sm text-white placeholder:text-slate-300/75 focus:outline-none sm:text-base"
               />
             </div>
-            <Button type="submit" variant="primary" size="lg" className="h-12 px-6">
-              Track Shipment <ArrowRight className="h-4 w-4" />
-            </Button>
-          </form>
+            <button
+              type="submit"
+              className="relative flex h-11 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#0071E3] via-[#0EA5E9] to-[#38BDF8] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-6px_rgba(14,165,233,0.8)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.99]"
+            >
+              <span
+                aria-hidden="true"
+                className="animate-shimmer-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+              />
+              <span>Track</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </motion.form>
 
-          {mounted && (
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
-              <span>Try an active shipment:</span>
-              {sampleTransit && (
+        {/* Quiet Quick-Try Sample Links */}
+        {mounted && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.28 }}
+            className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300"
+          >
+            <span className="text-slate-400">Try:</span>
+            {[sampleTransit, sampleDelayed, sampleDelivered]
+              .filter(Boolean)
+              .map((sh) => (
                 <Link
-                  href={`/track/${sampleTransit.trackingId}`}
-                  className="rounded-full border border-[#E5E5EA] bg-white px-3 py-1 font-medium text-[#0071E3] hover:bg-[#F5F5F7] dark:border-[#2A2D34] dark:bg-[#1A1C20] dark:text-[#409CFF]"
+                  key={sh!.id}
+                  href={`/track/${sh!.trackingId}`}
+                  className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md transition hover:border-sky-300/50 hover:bg-white/20"
                 >
-                  {sampleTransit.trackingId}
+                  {sh!.trackingId}
                 </Link>
-              )}
-              {sampleDelayed && (
-                <Link
-                  href={`/track/${sampleDelayed.trackingId}`}
-                  className="rounded-full border border-[#E5E5EA] bg-white px-3 py-1 font-medium text-[#D97706] hover:bg-[#F5F5F7] dark:border-[#2A2D34] dark:bg-[#1A1C20] dark:text-[#FBBF24]"
-                >
-                  {sampleDelayed.trackingId}
-                </Link>
-              )}
-              {sampleDelivered && (
-                <Link
-                  href={`/track/${sampleDelivered.trackingId}`}
-                  className="rounded-full border border-[#E5E5EA] bg-white px-3 py-1 font-medium text-[#16865C] hover:bg-[#F5F5F7] dark:border-[#2A2D34] dark:bg-[#1A1C20] dark:text-[#34D399]"
-                >
-                  {sampleDelivered.trackingId}
-                </Link>
-              )}
-            </div>
-          )}
-        </motion.div>
+              ))}
+          </motion.div>
+        )}
       </main>
     </div>
   );

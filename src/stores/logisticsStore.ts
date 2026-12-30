@@ -233,8 +233,8 @@ function buildInitialState() {
     session: {
       authenticated: true,
       userId: "usr_ops_01",
-      name: "Priya Natarajan",
-      email: "priya.natarajan@sarbajira.example",
+      name: "Nithish",
+      email: "nithish@logicore.example",
       role: "OPERATIONS_MANAGER" as UserRole,
       organizationId: seed.organization.id,
       mfaVerified: true,
@@ -2252,6 +2252,10 @@ export const useLogisticsStore = create<LogisticsState>()(
 
         let changed = false;
         const updatedShipments = state.shipments.map((sh) => {
+          // Preserve live real-device mobile GPS fixes instead of overwriting with simulation
+          if (sh.currentLocation?.source === "BROWSER_GEOLOCATION") {
+            return sh;
+          }
           if (
             sh.status !== "IN_TRANSIT" &&
             sh.status !== "OUT_FOR_DELIVERY"
@@ -2315,6 +2319,9 @@ export const useLogisticsStore = create<LogisticsState>()(
         set((s) => ({
           shipments: updatedShipments,
           drivers: s.drivers.map((d) => {
+            if (d.lastKnownLocation?.city?.startsWith("Live Mobile GPS")) {
+              return d;
+            }
             const loc = activeLocMap.get(d.id);
             return loc
               ? {
@@ -2504,7 +2511,7 @@ export const useLogisticsStore = create<LogisticsState>()(
       },
     }),
     {
-      name: "sarbajira-logicore-state-v2",
+      name: "logicore-state-v3",
       storage: createJSONStorage(() => getSafeStorage()),
       partialize: (state) => ({
         organization: state.organization,
@@ -2525,6 +2532,23 @@ export const useLogisticsStore = create<LogisticsState>()(
         mapProvider: state.mapProvider,
         simulationSpeed: state.simulationSpeed,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        if (state.organization?.name?.toLowerCase().includes("sarbajira")) {
+          state.organization = {
+            ...state.organization,
+            id: "org_logicore_01",
+            name: "LogiCore — Logistics Operations",
+            slug: "logicore-logistics",
+          };
+        }
+        if (state.session?.email?.toLowerCase().includes("sarbajira")) {
+          state.session = {
+            ...state.session,
+            email: state.session.email.replace(/sarbajira/gi, "logicore"),
+          };
+        }
+      },
     }
   )
 );

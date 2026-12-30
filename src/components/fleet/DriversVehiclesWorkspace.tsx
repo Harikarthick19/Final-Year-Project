@@ -4,13 +4,20 @@ import * as React from "react";
 import Link from "next/link";
 import {
   Edit3,
+  PhoneCall,
   Plus,
   RefreshCw,
   Search,
+  Smartphone,
   Truck,
   Users,
 } from "lucide-react";
 import { ReplaceDriverModal } from "@/components/shipments/ReplaceDriverModal";
+import {
+  AdminCallMonitorDialog,
+  DeviceStatusBadge,
+  DriverPairingModal,
+} from "@/components/verification/VoiceConnectAdminControls";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -23,6 +30,7 @@ import {
 import { Input, SelectNative } from "@/components/ui/input";
 import { SUPPORTED_LANGUAGES, VEHICLE_TYPES } from "@/config/constants";
 import { useMounted } from "@/hooks/useMounted";
+import { useVoiceConnectAdmin, type LiveVoiceCallRecord } from "@/hooks/useVoiceConnectAdmin";
 import { useLogisticsStore } from "@/stores/logisticsStore";
 import type { Driver, DriverLanguage, Vehicle, VehicleType } from "@/types/logistics";
 
@@ -45,6 +53,11 @@ export function DriversVehiclesWorkspace({
   const [replaceShipmentId, setReplaceShipmentId] = React.useState<string | null>(
     null
   );
+  const [pairingDriver, setPairingDriver] = React.useState<Driver | null>(null);
+  const [activeCallId, setActiveCallId] = React.useState<string | null>(null);
+
+  const voice = useVoiceConnectAdmin(mounted);
+  const addToast = useLogisticsStore((s) => s.addToast);
 
   // Add / Edit Driver modal state
   const [driverModalOpen, setDriverModalOpen] = React.useState(false);
@@ -235,6 +248,7 @@ export function DriversVehiclesWorkspace({
                   <tr>
                     <th className="px-6 py-3.5">Driver</th>
                     <th className="px-6 py-3.5">Preferred Language</th>
+                    <th className="px-6 py-3.5">Mobile Device</th>
                     <th className="px-6 py-3.5">Availability</th>
                     <th className="px-6 py-3.5">Current Shipment</th>
                     <th className="px-6 py-3.5">Verification</th>
@@ -244,6 +258,7 @@ export function DriversVehiclesWorkspace({
                 <tbody className="divide-y divide-[#E5E5EA] dark:divide-[#2A2D34]">
                   {filteredDrivers.map((d) => {
                     const sh = shipments.find((s) => s.id === d.currentShipmentId);
+                    const devRow = voice.driverStatuses[d.id];
                     return (
                       <tr
                         key={d.id}
@@ -262,6 +277,9 @@ export function DriversVehiclesWorkspace({
                         </td>
                         <td className="px-6 py-4 font-medium">
                           {d.preferredLanguage}
+                        </td>
+                        <td className="px-6 py-4">
+                          <DeviceStatusBadge status={devRow?.connection_status} />
                         </td>
                         <td className="px-6 py-4">
                           <span
@@ -303,6 +321,43 @@ export function DriversVehiclesWorkspace({
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPairingDriver(d)}
+                            >
+                              <Smartphone className="h-3.5 w-3.5 text-[#0071E3]" />{" "}
+                              {devRow?.connection_status === "CONNECTED"
+                                ? "Device"
+                                : "Connect Device"}
+                            </Button>
+                            {devRow?.connection_status === "CONNECTED" && (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={async () => {
+                                  try {
+                                    const veh = vehicles.find((v) => v.id === d.assignedVehicleId);
+                                    const call = await voice.initiateCall({
+                                      driver: d,
+                                      shipment: sh ?? null,
+                                      vehicle: veh ?? null,
+                                      isTestCall: !sh,
+                                    });
+                                    setActiveCallId(call.call_id);
+                                  } catch (err) {
+                                    addToast({
+                                      title: "Could not start call",
+                                      description: err instanceof Error ? err.message : "Device offline",
+                                      variant: "error",
+                                    });
+                                  }
+                                }}
+                              >
+                                <PhoneCall className="h-3.5 w-3.5" />{" "}
+                                {sh ? "Initiate Driver Call" : "Test Call"}
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
@@ -572,6 +627,56 @@ export function DriversVehiclesWorkspace({
           shipmentId={replaceShipmentId}
         />
       )}
+
+      {/* Voice Connect Mobile Device Pairing Modal */}
+      <DriverPairingModal
+        open={Boolean(pairingDriver)}
+        onOpenChange={(open) => !open && setPairingDriver(null)}
+        driver={pairingDriver}
+        vehicle={
+          pairingDriver?.assignedVehicleId
+            ? vehicles.find((v) => v.id === pairingDriver.assignedVehicleId)
+            : null
+        }
+        deviceStatus={
+          pairingDriver ? voice.driverStatuses[pairingDriver.id] : null
+        }
+        networkInfo={voice.networkInfo}
+        wsConnected={voice.wsConnected}
+        onCreatePairing={voice.createPairing}
+        onDisconnect={voice.disconnectDevice}
+        onTestCall={async (drv) => {
+          const veh = vehicles.find((v) => v.id === drv.assignedVehicleId);
+          const call = await voice.initiateCall({
+            driver: drv,
+            vehicle: veh ?? null,
+            isTestCall: true,
+          });
+          setPairingDriver(null);
+          setActiveCallId(call.call_id);
+        }}
+      />
+
+      {/* Live Voice Call Status & Pickup Verification Monitor */}
+      <AdminCallMonitorDialog
+        call={voice.calls.find((c) => c.call_id === activeCallId) ?? null}
+        onClose={() => setActiveCallId(null)}
+        onCancelCall={voice.cancelCall}
+        onCallAgain={async (prevCall: LiveVoiceCallRecord) => {
+          const drv = drivers.find((d) => d.id === prevCall.driver_id);
+          if (!drv) return;
+          const sh = shipments.find((s) => s.id === prevCall.shipment_id);
+          const veh = vehicles.find((v) => v.id === drv.assignedVehicleId);
+          const next = await voice.initiateCall({
+            driver: drv,
+            shipment: sh ?? null,
+            vehicle: veh ?? null,
+            isTestCall: prevCall.is_test_call,
+          });
+          setActiveCallId(next.call_id);
+        }}
+        onResendCode={voice.resendPickupCode}
+      />
     </div>
   );
 }

@@ -4,12 +4,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #f5f5f7;
-  --bg-surface: #ffffff;
-  --bg-elevated: #ffffff;
-  --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --border-subtle: #e5e5ea;
+  --bg-canvas: #eef2f8;
+  --bg-surface: rgba(255, 255, 255, 0.84);
+  --bg-elevated: rgba(255, 255, 255, 0.94);
+  --text-primary: #0f172a;
+  --text-secondary: #526075;
+  --border-subtle: rgba(148, 163, 184, 0.28);
   --action-primary: #0071e3;
   --status-success: #16865c;
   --status-warning: #d97706;
@@ -17,13 +17,13 @@
 }
 
 .dark {
-  --bg-canvas: #101114;
-  --bg-surface: #1a1c20;
-  --bg-elevated: #23262b;
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1aaB3;
-  --border-subtle: #2a2d34;
-  --action-primary: #409cff;
+  --bg-canvas: #070b13;
+  --bg-surface: rgba(17, 23, 38, 0.82);
+  --bg-elevated: rgba(24, 32, 52, 0.9);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --action-primary: #38bdf8;
   --status-success: #34d399;
   --status-warning: #fbbf24;
   --status-critical: #f87171;
@@ -54,6 +54,47 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Spatial 3D Ambient Background Helpers */
+.spatial-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .spatial-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmer-sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -65,24 +106,28 @@
   }
 }
 
-/* Leaflet map refinements */
+/* Leaflet map refinements — isolate internal z-index panes (400..1000) so modals & topbars stay above */
 .leaflet-container {
+  position: relative;
+  z-index: 0 !important;
+  isolation: isolate;
   font-family: var(--font-inter), -apple-system, sans-serif !important;
   background: #eaeef2;
 }
 
 .dark .leaflet-container {
-  background: #14161a;
+  background: #0e131f;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 14px !important;
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.16) !important;
-  border: 1px solid #e5e5ea;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.24) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(12px);
 }
 
 .dark .leaflet-popup-content-wrapper {
-  background: #1a1c20;
-  color: #f5f5f7;
-  border-color: #2a2d34;
+  background: rgba(17, 23, 38, 0.92);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.12);
 }

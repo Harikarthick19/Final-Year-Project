@@ -3,12 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, MapPin, PhoneCall, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, MapPin, PhoneCall, ShieldCheck, Smartphone, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SelectNative } from "@/components/ui/input";
+import {
+  AdminCallMonitorDialog,
+  DeviceStatusBadge,
+  DriverPairingModal,
+} from "@/components/verification/VoiceConnectAdminControls";
 import { SUPPORTED_LANGUAGES } from "@/config/constants";
 import { useMounted } from "@/hooks/useMounted";
+import { useVoiceConnectAdmin } from "@/hooks/useVoiceConnectAdmin";
 import { formatDateTime, maskMobile } from "@/lib/utils";
 import { useLogisticsStore } from "@/stores/logisticsStore";
 import type { DriverLanguage } from "@/types/logistics";
@@ -23,6 +29,11 @@ export default function DriverDetailPage() {
   const voiceCalls = useLogisticsStore((s) => s.voiceCalls);
   const updateDriver = useLogisticsStore((s) => s.updateDriver);
   const toggleDriverActive = useLogisticsStore((s) => s.toggleDriverActive);
+  const addToast = useLogisticsStore((s) => s.addToast);
+
+  const [pairingOpen, setPairingOpen] = React.useState(false);
+  const [activeCallId, setActiveCallId] = React.useState<string | null>(null);
+  const voice = useVoiceConnectAdmin(mounted);
 
   const driver = drivers.find((d) => d.id === params.id);
   if (!mounted) return null;
@@ -65,9 +76,39 @@ export default function DriverDetailPage() {
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => toggleDriverActive(driver.id)}>
-          {driver.active ? "Deactivate Driver" : "Activate Driver"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeviceStatusBadge status={voice.driverStatuses[driver.id]?.connection_status} />
+          <Button variant="primary" size="sm" onClick={() => setPairingOpen(true)}>
+            <Smartphone className="h-3.5 w-3.5" /> Connect Driver Device
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              try {
+                const call = await voice.initiateCall({
+                  driver,
+                  shipment: currentShipment ?? null,
+                  vehicle: assignedVehicle ?? null,
+                  isTestCall: !currentShipment,
+                });
+                setActiveCallId(call.call_id);
+              } catch (err) {
+                addToast({
+                  title: "Call not started",
+                  description: err instanceof Error ? err.message : "Pair mobile device first",
+                  variant: "error",
+                });
+              }
+            }}
+          >
+            <PhoneCall className="h-3.5 w-3.5" />
+            {currentShipment ? "Initiate Driver Call" : "Test Call"}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => toggleDriverActive(driver.id)}>
+            {driver.active ? "Deactivate Driver" : "Activate Driver"}
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -195,6 +236,43 @@ export default function DriverDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      <DriverPairingModal
+        open={pairingOpen}
+        onOpenChange={setPairingOpen}
+        driver={driver}
+        vehicle={assignedVehicle ?? null}
+        deviceStatus={voice.driverStatuses[driver.id]}
+        networkInfo={voice.networkInfo}
+        wsConnected={voice.wsConnected}
+        onCreatePairing={voice.createPairing}
+        onDisconnect={voice.disconnectDevice}
+        onTestCall={async (drv) => {
+          const call = await voice.initiateCall({
+            driver: drv,
+            vehicle: assignedVehicle ?? null,
+            isTestCall: true,
+          });
+          setPairingOpen(false);
+          setActiveCallId(call.call_id);
+        }}
+      />
+
+      <AdminCallMonitorDialog
+        call={voice.calls.find((c) => c.call_id === activeCallId) ?? null}
+        onClose={() => setActiveCallId(null)}
+        onCancelCall={voice.cancelCall}
+        onCallAgain={async () => {
+          const next = await voice.initiateCall({
+            driver,
+            shipment: currentShipment ?? null,
+            vehicle: assignedVehicle ?? null,
+            isTestCall: !currentShipment,
+          });
+          setActiveCallId(next.call_id);
+        }}
+        onResendCode={voice.resendPickupCode}
+      />
     </div>
   );
 }

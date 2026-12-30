@@ -31,6 +31,13 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+.certs/
+backend/.vapid_keys.json
+backend/*.db*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
 # typescript
 *.tsbuildinfo

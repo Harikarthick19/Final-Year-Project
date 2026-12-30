@@ -35,8 +35,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 
   const [theme, setThemeState] = React.useState<"light" | "dark">(() => {
-    if (typeof window === "undefined") return "light";
-    return localStorage.getItem("sarbajira-theme") === "dark" ? "dark" : "light";
+    if (typeof window === "undefined") return "dark";
+    const saved = localStorage.getItem("logicore-theme");
+    return saved === "light" ? "light" : "dark";
   });
   const simulationRunning = useLogisticsStore((s) => s.simulationRunning);
   const simulationSpeed = useLogisticsStore((s) => s.simulationSpeed);
@@ -49,7 +50,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const setTheme = React.useCallback((next: "light" | "dark") => {
     setThemeState(next);
     if (typeof window !== "undefined") {
-      localStorage.setItem("sarbajira-theme", next);
+      localStorage.setItem("logicore-theme", next);
       document.documentElement.classList.toggle("dark", next === "dark");
     }
   }, []);
@@ -71,7 +72,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   // Cross-tab synchronization so admin & customer tracking tabs reflect updates in real time
   React.useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "sarbajira-logicore-state-v1") {
+      if (e.key === "logicore-state-v3") {
         useLogisticsStore.persist.rehydrate();
       }
     };

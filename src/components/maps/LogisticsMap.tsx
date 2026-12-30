@@ -254,9 +254,36 @@ export default function LogisticsMap({
 
       marker.addTo(group);
     });
+
+    if (!customerView) {
+      drivers.forEach((drv) => {
+        if (
+          !drv.lastKnownLocation ||
+          drv.lastKnownLocation.city !== "Live Mobile GPS"
+        ) {
+          return;
+        }
+        const liveIcon = L.divIcon({
+          className: "logicore-live-driver-pin",
+          html: `<div style="width:26px;height:26px;border-radius:9999px;background:#10b981;border:2.5px solid #ffffff;box-shadow:0 0 0 6px rgba(16,185,129,0.28);display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:11px;font-weight:700;">📱</div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13],
+        });
+        L.marker([drv.lastKnownLocation.lat, drv.lastKnownLocation.lng], {
+          icon: liveIcon,
+          zIndexOffset: 650,
+        })
+          .bindTooltip(
+            `📱 ${drv.fullName} — Live Phone GPS (${drv.lastKnownLocation.lat}, ${drv.lastKnownLocation.lng})`,
+            { direction: "top", offset: [0, -12] }
+          )
+          .addTo(group);
+      });
+    }
   }, [
     shipments,
     warehouses,
+    drivers,
     selectedShipment,
     activeSelectedId,
     customerView,

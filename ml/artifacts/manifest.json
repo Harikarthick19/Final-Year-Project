@@ -1,0 +1,380 @@
+{
+  "active_version": "logicore-xgb-20261230-s11",
+  "generated_at": "2026-12-30T10:23:38.925585+00:00",
+  "training_seconds": 1.87,
+  "seed": 11,
+  "dataset": {
+    "initial_rows": 2400,
+    "dedup_removed": 0,
+    "clean_rows": 2400,
+    "unique_trips": 600,
+    "late_trip_rate": 0.705,
+    "missing_speed_rate": 0.1042,
+    "gps_gap_rate": 0.2354,
+    "outlier_flagged_rows": 148,
+    "train_rows": 1680,
+    "val_rows": 360,
+    "test_rows": 360,
+    "train_trips": 420,
+    "val_trips": 90,
+    "test_trips": 90
+  },
+  "regression_experiment_a": {
+    "Haversine Baseline (V1)": {
+      "mae_min": 29.812,
+      "medae_min": 22.69,
+      "mse": 2043.789,
+      "rmse_min": 45.208,
+      "r2": 0.8839
+    },
+    "Historical Corridor Median": {
+      "mae_min": 108.59,
+      "medae_min": 91.351,
+      "mse": 20722.358,
+      "rmse_min": 143.953,
+      "r2": 0.6657
+    },
+    "Linear Regression": {
+      "mae_min": 26.321,
+      "medae_min": 21.339,
+      "mse": 1581.199,
+      "rmse_min": 39.764,
+      "r2": 0.9158
+    },
+    "Random Forest": {
+      "mae_min": 16.465,
+      "medae_min": 13.622,
+      "mse": 744.097,
+      "rmse_min": 27.278,
+      "r2": 0.9663
+    },
+    "Gradient Boosting": {
+      "mae_min": 12.036,
+      "medae_min": 8.214,
+      "mse": 551.088,
+      "rmse_min": 23.475,
+      "r2": 0.9789
+    },
+    "XGBoost": {
+      "mae_min": 12.309,
+      "medae_min": 8.877,
+      "mse": 602.822,
+      "rmse_min": 24.552,
+      "r2": 0.9743,
+      "interval_80_coverage": 0.8417,
+      "interval_80_half_width_min": 19.2
+    }
+  },
+  "classification_experiment_b": {
+    "Logistic Regression": {
+      "precision": 0.8125,
+      "recall": 0.9811,
+      "f1": 0.8889,
+      "accuracy": 0.8556,
+      "roc_auc": 0.9924,
+      "pr_auc": 0.9954,
+      "brier_score": 0.0818,
+      "false_alerts_per_100_ontime": 32.43,
+      "mean_warning_lead_min": 321.5,
+      "confusion_matrix": {
+        "tn": 25,
+        "fp": 12,
+        "fn": 1,
+        "tp": 52
+      }
+    },
+    "Decision Tree": {
+      "precision": 0.7778,
+      "recall": 0.9245,
+      "f1": 0.8448,
+      "accuracy": 0.8,
+      "roc_auc": 0.8524,
+      "pr_auc": 0.8475,
+      "brier_score": 0.1838,
+      "false_alerts_per_100_ontime": 37.84,
+      "mean_warning_lead_min": 323.5,
+      "confusion_matrix": {
+        "tn": 23,
+        "fp": 14,
+        "fn": 4,
+        "tp": 49
+      }
+    },
+    "Random Forest": {
+      "precision": 0.8154,
+      "recall": 1.0,
+      "f1": 0.8983,
+      "accuracy": 0.8667,
+      "roc_auc": 0.9714,
+      "pr_auc": 0.978,
+      "brier_score": 0.0969,
+      "false_alerts_per_100_ontime": 32.43,
+      "mean_warning_lead_min": 320.0,
+      "confusion_matrix": {
+        "tn": 25,
+        "fp": 12,
+        "fn": 0,
+        "tp": 53
+      }
+    },
+    "XGBoost (Calibrated)": {
+      "precision": 0.8387,
+      "recall": 0.9811,
+      "f1": 0.9043,
+      "accuracy": 0.8778,
+      "roc_auc": 0.9857,
+      "pr_auc": 0.9916,
+      "brier_score": 0.0844,
+      "false_alerts_per_100_ontime": 27.03,
+      "mean_warning_lead_min": 324.3,
+      "confusion_matrix": {
+        "tn": 27,
+        "fp": 10,
+        "fn": 1,
+        "tp": 52
+      }
+    }
+  },
+  "risk_thresholds": {
+    "LOW": [
+      0.0,
+      0.25
+    ],
+    "MODERATE": [
+      0.25,
+      0.5
+    ],
+    "HIGH": [
+      0.5,
+      0.75
+    ],
+    "CRITICAL": [
+      0.75,
+      1.0
+    ],
+    "val_positive_rate": 0.7444
+  },
+  "anomaly_experiment_c": {
+    "isolation_forest_anomaly_rate": 0.0944,
+    "separate_outputs": [
+      "tracking_health",
+      "delivery_risk",
+      "observed_status"
+    ]
+  },
+  "research_comparison_experiment_d": {
+    "a1_original_rules": {
+      "precision": 0.7083,
+      "recall": 0.9623,
+      "f1": 0.816,
+      "accuracy": 0.7444,
+      "roc_auc": 0.6973,
+      "pr_auc": 0.7038,
+      "brier_score": 0.2556,
+      "false_alerts_per_100_ontime": 56.76,
+      "mean_warning_lead_min": 310.6,
+      "confusion_matrix": {
+        "tn": 16,
+        "fp": 21,
+        "fn": 2,
+        "tp": 51
+      }
+    },
+    "a2_improved_rules": {
+      "precision": 0.8226,
+      "recall": 0.9623,
+      "f1": 0.887,
+      "accuracy": 0.8556,
+      "roc_auc": 0.8325,
+      "pr_auc": 0.8138,
+      "brier_score": 0.1444,
+      "false_alerts_per_100_ontime": 29.73,
+      "mean_warning_lead_min": 307.5,
+      "confusion_matrix": {
+        "tn": 26,
+        "fp": 11,
+        "fn": 2,
+        "tp": 51
+      }
+    },
+    "a3_learned_xgboost": {
+      "precision": 0.8387,
+      "recall": 0.9811,
+      "f1": 0.9043,
+      "accuracy": 0.8778,
+      "roc_auc": 0.9857,
+      "pr_auc": 0.9916,
+      "brier_score": 0.0844,
+      "false_alerts_per_100_ontime": 27.03,
+      "mean_warning_lead_min": 324.3,
+      "confusion_matrix": {
+        "tn": 27,
+        "fp": 10,
+        "fn": 1,
+        "tp": 52
+      }
+    },
+    "gps_masking_curve": [
+      {
+        "masked_minutes": 0,
+        "a1_false_alerts_per_100": 56.76,
+        "a2_false_alerts_per_100": 29.73,
+        "a3_false_alerts_per_100": 27.03,
+        "a1_recall": 0.9623,
+        "a2_recall": 0.9623,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 12.309
+      },
+      {
+        "masked_minutes": 5,
+        "a1_false_alerts_per_100": 56.76,
+        "a2_false_alerts_per_100": 32.43,
+        "a3_false_alerts_per_100": 24.32,
+        "a1_recall": 0.9623,
+        "a2_recall": 0.9623,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 13.122
+      },
+      {
+        "masked_minutes": 10,
+        "a1_false_alerts_per_100": 78.38,
+        "a2_false_alerts_per_100": 37.84,
+        "a3_false_alerts_per_100": 24.32,
+        "a1_recall": 1.0,
+        "a2_recall": 0.9623,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 13.068
+      },
+      {
+        "masked_minutes": 15,
+        "a1_false_alerts_per_100": 100.0,
+        "a2_false_alerts_per_100": 40.54,
+        "a3_false_alerts_per_100": 24.32,
+        "a1_recall": 1.0,
+        "a2_recall": 1.0,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 13.126
+      },
+      {
+        "masked_minutes": 20,
+        "a1_false_alerts_per_100": 100.0,
+        "a2_false_alerts_per_100": 40.54,
+        "a3_false_alerts_per_100": 24.32,
+        "a1_recall": 1.0,
+        "a2_recall": 1.0,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 13.939
+      },
+      {
+        "masked_minutes": 30,
+        "a1_false_alerts_per_100": 100.0,
+        "a2_false_alerts_per_100": 37.84,
+        "a3_false_alerts_per_100": 35.14,
+        "a1_recall": 1.0,
+        "a2_recall": 1.0,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 17.649
+      },
+      {
+        "masked_minutes": 35,
+        "a1_false_alerts_per_100": 100.0,
+        "a2_false_alerts_per_100": 40.54,
+        "a3_false_alerts_per_100": 35.14,
+        "a1_recall": 1.0,
+        "a2_recall": 1.0,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 18.335
+      },
+      {
+        "masked_minutes": 45,
+        "a1_false_alerts_per_100": 100.0,
+        "a2_false_alerts_per_100": 48.65,
+        "a3_false_alerts_per_100": 35.14,
+        "a1_recall": 1.0,
+        "a2_recall": 1.0,
+        "a3_recall": 0.9811,
+        "a3_eta_mae_min": 18.102
+      }
+    ],
+    "ablation_results": [
+      {
+        "group": "Full Features",
+        "eta_mae_min": 12.309,
+        "roc_auc": 0.9857,
+        "false_alerts_per_100": 27.03
+      },
+      {
+        "group": "Without GPS Age/Missingness",
+        "eta_mae_min": 14.154,
+        "roc_auc": 0.9857,
+        "false_alerts_per_100": 24.32
+      },
+      {
+        "group": "Without Stop History",
+        "eta_mae_min": 14.307,
+        "roc_auc": 0.9704,
+        "false_alerts_per_100": 21.62
+      },
+      {
+        "group": "Without Prior Corridor Stats",
+        "eta_mae_min": 12.311,
+        "roc_auc": 0.9832,
+        "false_alerts_per_100": 18.92
+      }
+    ]
+  },
+  "explainability_experiment_e": {
+    "method": "XGBoost Native Exact TreeSHAP (pred_contribs=True)",
+    "units": "minutes (ETA regressor)",
+    "top_features": [
+      {
+        "feature": "remaining_distance_km",
+        "mean_abs_shap_minutes": 108.98
+      },
+      {
+        "feature": "rolling_speed_kmh",
+        "mean_abs_shap_minutes": 25.023
+      },
+      {
+        "feature": "last_usable_speed_kmh",
+        "mean_abs_shap_minutes": 9.237
+      },
+      {
+        "feature": "route_progress",
+        "mean_abs_shap_minutes": 8.58
+      },
+      {
+        "feature": "minutes_to_original_deadline",
+        "mean_abs_shap_minutes": 6.62
+      },
+      {
+        "feature": "dispatch_slippage_min",
+        "mean_abs_shap_minutes": 6.202
+      },
+      {
+        "feature": "observed_stop_duration_min",
+        "mean_abs_shap_minutes": 4.629
+      },
+      {
+        "feature": "traffic_index",
+        "mean_abs_shap_minutes": 3.757
+      },
+      {
+        "feature": "gps_age_minutes",
+        "mean_abs_shap_minutes": 3.201
+      },
+      {
+        "feature": "gps_fix_frequency_per_hr",
+        "mean_abs_shap_minutes": 1.581
+      },
+      {
+        "feature": "observed_stop_count",
+        "mean_abs_shap_minutes": 1.349
+      },
+      {
+        "feature": "route_distance_km",
+        "mean_abs_shap_minutes": 1.005
+      }
+    ]
+  }
+}

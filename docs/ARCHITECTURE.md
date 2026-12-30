@@ -1,4 +1,4 @@
-# Architecture Documentation — Sarbajira LogiCore
+# Architecture Documentation — LogiCore
 
 ## 1. Folder Structure
 - `src/app/` — Next.js App Router pages partitioned into Public (`/`), Auth (`/login`, `/verify-otp`, `/forgot-password`), Admin (`/admin/*`), and Driver (`/driver/*`).

@@ -8,7 +8,7 @@ export const Input = React.forwardRef<
   <input
     type={type}
     className={cn(
-      "flex h-10 w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2 text-sm text-[#1D1D1F] transition-colors placeholder:text-[#6E6E73]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2D34] dark:bg-[#23262B] dark:text-[#F5F5F7] dark:placeholder:text-[#A1A1AA]/70 dark:focus-visible:ring-[#409CFF]",
+      "flex h-10 w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-sm text-[#0F172A] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all placeholder:text-slate-400 focus-visible:border-[#0071E3] focus-visible:bg-white focus-visible:text-[#0F172A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071E3]/15 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-[#171E30]/92 dark:text-[#F8FAFC] dark:placeholder:text-slate-400/75 dark:focus-visible:border-[#38BDF8] dark:focus-visible:bg-[#1B2438] dark:focus-visible:text-white dark:focus-visible:ring-[#38BDF8]/20",
       className
     )}
     ref={ref}
@@ -23,7 +23,7 @@ export const Textarea = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <textarea
     className={cn(
-      "flex min-h-[88px] w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-sm text-[#1D1D1F] transition-colors placeholder:text-[#6E6E73]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2D34] dark:bg-[#23262B] dark:text-[#F5F5F7] dark:focus-visible:ring-[#409CFF]",
+      "flex min-h-[88px] w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2.5 text-sm text-[#0F172A] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all placeholder:text-slate-400 focus-visible:border-[#0071E3] focus-visible:bg-white focus-visible:text-[#0F172A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071E3]/15 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-[#171E30]/92 dark:text-[#F8FAFC] dark:placeholder:text-slate-400/75 dark:focus-visible:border-[#38BDF8] dark:focus-visible:bg-[#1B2438] dark:focus-visible:text-white dark:focus-visible:ring-[#38BDF8]/20",
       className
     )}
     ref={ref}
@@ -38,7 +38,7 @@ export const SelectNative = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <select
     className={cn(
-      "flex h-10 w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2 text-sm text-[#1D1D1F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2D34] dark:bg-[#23262B] dark:text-[#F5F5F7] dark:focus-visible:ring-[#409CFF]",
+      "flex h-10 w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-sm text-[#0F172A] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all focus-visible:border-[#0071E3] focus-visible:bg-white focus-visible:text-[#0F172A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0071E3]/15 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-[#171E30]/92 dark:text-[#F8FAFC] dark:focus-visible:border-[#38BDF8] dark:focus-visible:bg-[#1B2438] dark:focus-visible:text-white dark:focus-visible:ring-[#38BDF8]/20",
       className
     )}
     ref={ref}

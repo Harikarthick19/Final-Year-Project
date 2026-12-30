@@ -10,14 +10,21 @@ import {
   PhoneCall,
   RefreshCw,
   Send,
+  Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AiVoiceCallSimulator } from "@/components/verification/AiVoiceCallSimulator";
+import {
+  AdminCallMonitorDialog,
+  DeviceStatusBadge,
+  DriverPairingModal,
+} from "@/components/verification/VoiceConnectAdminControls";
 import { useMounted } from "@/hooks/useMounted";
+import { useVoiceConnectAdmin } from "@/hooks/useVoiceConnectAdmin";
 import { formatDateTime } from "@/lib/utils";
 import { useLogisticsStore } from "@/stores/logisticsStore";
-import type { DriverLanguage } from "@/types/logistics";
+import type { Driver, DriverLanguage } from "@/types/logistics";
 
 type VerifyTab = "PENDING" | "VERIFIED" | "FAILED";
 
@@ -30,7 +37,6 @@ export default function DriverVerificationCenterPage() {
   const drivers = useLogisticsStore((s) => s.drivers);
   const assignments = useLogisticsStore((s) => s.assignments);
 
-  const retryVoiceCall = useLogisticsStore((s) => s.retryVoiceCall);
   const resendSmsVerification = useLogisticsStore((s) => s.resendSmsVerification);
   const changeVerificationLanguage = useLogisticsStore(
     (s) => s.changeVerificationLanguage
@@ -44,6 +50,12 @@ export default function DriverVerificationCenterPage() {
     id: string;
     tab: VerifyTab;
   } | null>(null);
+  const [pairingDriver, setPairingDriver] = React.useState<Driver | null>(null);
+  const [activeCallId, setActiveCallId] = React.useState<string | null>(null);
+
+  const vehicles = useLogisticsStore((s) => s.vehicles);
+  const addToast = useLogisticsStore((s) => s.addToast);
+  const voice = useVoiceConnectAdmin(mounted);
 
   if (!mounted) return null;
 
@@ -247,15 +259,58 @@ export default function DriverVerificationCenterPage() {
                   </span>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {drv && (
+                      <DeviceStatusBadge
+                        status={voice.driverStatuses[drv.id]?.connection_status}
+                      />
+                    )}
                     {tab === "PENDING" && (
                       <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => retryVoiceCall(chk.id)}
-                        >
-                          <PhoneCall className="h-3.5 w-3.5" /> Call Driver
-                        </Button>
+                        {drv && (
+                          <>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setPairingDriver(drv)}
+                            >
+                              <Smartphone className="h-3.5 w-3.5" /> Pair Phone
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={async () => {
+                                try {
+                                  const veh = vehicles.find(
+                                    (v) => v.id === drv.assignedVehicleId
+                                  );
+                                  const wh = warehouses.find(
+                                    (w) => w.id === sh?.warehouseId
+                                  );
+                                  const liveCall = await voice.initiateCall({
+                                    driver: drv,
+                                    shipment: sh ?? null,
+                                    vehicle: veh ?? null,
+                                    warehouse: wh ?? null,
+                                    language: chk.language,
+                                  });
+                                  setActiveCallId(liveCall.call_id);
+                                } catch (err) {
+                                  addToast({
+                                    title: "Pair mobile device first",
+                                    description:
+                                      err instanceof Error
+                                        ? err.message
+                                        : "Device is offline or not paired",
+                                    variant: "warning",
+                                  });
+                                  setPairingDriver(drv);
+                                }
+                              }}
+                            >
+                              <PhoneCall className="h-3.5 w-3.5" /> Initiate Driver Call
+                            </Button>
+                          </>
+                        )}
                         <Button
                           variant="outline"
                           size="sm"
@@ -268,7 +323,7 @@ export default function DriverVerificationCenterPage() {
                             href={`/driver/verify/${asg.trackingToken}`}
                             target="_blank"
                           >
-                            <Button variant="primary" size="sm">
+                            <Button variant="outline" size="sm">
                               Driver Screen <ExternalLink className="h-3.5 w-3.5" />
                             </Button>
                           </Link>
@@ -308,6 +363,56 @@ export default function DriverVerificationCenterPage() {
           </Card>
         )}
       </div>
+
+      <DriverPairingModal
+        open={Boolean(pairingDriver)}
+        onOpenChange={(open) => !open && setPairingDriver(null)}
+        driver={pairingDriver}
+        vehicle={
+          pairingDriver?.assignedVehicleId
+            ? vehicles.find((v) => v.id === pairingDriver.assignedVehicleId)
+            : null
+        }
+        deviceStatus={
+          pairingDriver ? voice.driverStatuses[pairingDriver.id] : null
+        }
+        networkInfo={voice.networkInfo}
+        wsConnected={voice.wsConnected}
+        onCreatePairing={voice.createPairing}
+        onDisconnect={voice.disconnectDevice}
+        onTestCall={async (drv) => {
+          const veh = vehicles.find((v) => v.id === drv.assignedVehicleId);
+          const call = await voice.initiateCall({
+            driver: drv,
+            vehicle: veh ?? null,
+            isTestCall: true,
+          });
+          setPairingDriver(null);
+          setActiveCallId(call.call_id);
+        }}
+      />
+
+      <AdminCallMonitorDialog
+        call={voice.calls.find((c) => c.call_id === activeCallId) ?? null}
+        onClose={() => setActiveCallId(null)}
+        onCancelCall={voice.cancelCall}
+        onCallAgain={async (prevCall) => {
+          const drv = drivers.find((d) => d.id === prevCall.driver_id);
+          if (!drv) return;
+          const sh = shipments.find((s) => s.id === prevCall.shipment_id);
+          const veh = vehicles.find((v) => v.id === drv.assignedVehicleId);
+          const wh = warehouses.find((w) => w.id === sh?.warehouseId);
+          const next = await voice.initiateCall({
+            driver: drv,
+            shipment: sh ?? null,
+            vehicle: veh ?? null,
+            warehouse: wh ?? null,
+            isTestCall: prevCall.is_test_call,
+          });
+          setActiveCallId(next.call_id);
+        }}
+        onResendCode={voice.resendPickupCode}
+      />
     </div>
   );
 }

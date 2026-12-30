@@ -14,6 +14,7 @@ import {
   Navigation,
   PhoneCall,
   RefreshCw,
+  Smartphone,
   Truck,
   UserCheck,
   UserPlus,
@@ -21,6 +22,11 @@ import {
 import { DynamicLogisticsMap } from "@/components/maps/DynamicLogisticsMap";
 import { ReplaceDriverModal } from "@/components/shipments/ReplaceDriverModal";
 import { AiVoiceCallSimulator } from "@/components/verification/AiVoiceCallSimulator";
+import {
+  AdminCallMonitorDialog,
+  DeviceStatusBadge,
+  DriverPairingModal,
+} from "@/components/verification/VoiceConnectAdminControls";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -34,6 +40,7 @@ import { Input, SelectNative } from "@/components/ui/input";
 import { ShipmentStatusBadge } from "@/components/ui/status-badge";
 import { SHIPMENT_STATUS_LABELS } from "@/config/constants";
 import { useMounted } from "@/hooks/useMounted";
+import { useVoiceConnectAdmin } from "@/hooks/useVoiceConnectAdmin";
 import { formatDateTime, formatTimeOnly } from "@/lib/utils";
 import { calculateShipmentEta } from "@/services/etaService";
 import { useLogisticsStore } from "@/stores/logisticsStore";
@@ -119,6 +126,10 @@ export default function ShipmentDetailsPage() {
   const [cancelReason, setCancelReason] = React.useState(
     "Dispatch cancelled prior to delivery"
   );
+  const [pairingOpen, setPairingOpen] = React.useState(false);
+  const [activeCallId, setActiveCallId] = React.useState<string | null>(null);
+  const addToast = useLogisticsStore((s) => s.addToast);
+  const voice = useVoiceConnectAdmin(mounted);
 
   const shipment = shipments.find((s) => s.id === shipmentId);
 
@@ -199,15 +210,46 @@ export default function ShipmentDetailsPage() {
       shipment.status === "VERIFICATION_FAILED" ||
       shipment.status === "DRIVER_REPLACEMENT_PENDING"
     ) {
-      return latestAssignment ? (
-        <Link
-          href={`/driver/verify/${latestAssignment.trackingToken}`}
-          target="_blank"
-        >
-          <Button variant="primary" size="lg">
-            <PhoneCall className="h-4 w-4" /> Verify Driver
+      return currentDriver ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={async () => {
+              try {
+                const call = await voice.initiateCall({
+                  driver: currentDriver,
+                  shipment,
+                  vehicle: currentVehicle ?? null,
+                  warehouse: warehouse ?? null,
+                });
+                setActiveCallId(call.call_id);
+              } catch (err) {
+                addToast({
+                  title: "Pair Driver Mobile Device First",
+                  description:
+                    err instanceof Error
+                      ? err.message
+                      : "Connect driver mobile phone before calling",
+                  variant: "warning",
+                });
+                setPairingOpen(true);
+              }
+            }}
+          >
+            <PhoneCall className="h-4 w-4" /> Initiate Driver Call
           </Button>
-        </Link>
+          {latestAssignment && (
+            <Link
+              href={`/driver/verify/${latestAssignment.trackingToken}`}
+              target="_blank"
+            >
+              <Button variant="outline" size="lg">
+                Verify Driver Link
+              </Button>
+            </Link>
+          )}
+        </div>
       ) : null;
     }
 
@@ -469,19 +511,37 @@ export default function ShipmentDetailsPage() {
       {/* Section D — Clean Driver & Vehicle Cards */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle>Driver</CardTitle>
-            {shipment.assignedDriverId &&
-              shipment.status !== "DELIVERED" &&
-              shipment.status !== "CANCELLED" && (
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
+            <CardTitle className="flex items-center gap-2">
+              Driver
+              {currentDriver && (
+                <DeviceStatusBadge
+                  status={voice.driverStatuses[currentDriver.id]?.connection_status}
+                />
+              )}
+            </CardTitle>
+            <div className="flex flex-wrap gap-1.5">
+              {currentDriver && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setReplaceModalOpen(true)}
+                  onClick={() => setPairingOpen(true)}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Replace Driver
+                  <Smartphone className="h-3.5 w-3.5 text-[#0071E3]" /> Pair Device
                 </Button>
               )}
+              {shipment.assignedDriverId &&
+                shipment.status !== "DELIVERED" &&
+                shipment.status !== "CANCELLED" && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReplaceModalOpen(true)}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" /> Replace Driver
+                  </Button>
+                )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {currentDriver ? (
@@ -889,6 +949,48 @@ export default function ShipmentDetailsPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <DriverPairingModal
+        open={pairingOpen}
+        onOpenChange={setPairingOpen}
+        driver={currentDriver ?? null}
+        vehicle={currentVehicle ?? null}
+        deviceStatus={
+          currentDriver ? voice.driverStatuses[currentDriver.id] : null
+        }
+        networkInfo={voice.networkInfo}
+        wsConnected={voice.wsConnected}
+        onCreatePairing={voice.createPairing}
+        onDisconnect={voice.disconnectDevice}
+        onTestCall={async (drv) => {
+          const call = await voice.initiateCall({
+            driver: drv,
+            shipment,
+            vehicle: currentVehicle ?? null,
+            warehouse: warehouse ?? null,
+            isTestCall: true,
+          });
+          setPairingOpen(false);
+          setActiveCallId(call.call_id);
+        }}
+      />
+
+      <AdminCallMonitorDialog
+        call={voice.calls.find((c) => c.call_id === activeCallId) ?? null}
+        onClose={() => setActiveCallId(null)}
+        onCancelCall={voice.cancelCall}
+        onCallAgain={async () => {
+          if (!currentDriver) return;
+          const next = await voice.initiateCall({
+            driver: currentDriver,
+            shipment,
+            vehicle: currentVehicle ?? null,
+            warehouse: warehouse ?? null,
+          });
+          setActiveCallId(next.call_id);
+        }}
+        onResendCode={voice.resendPickupCode}
+      />
     </div>
   );
 }

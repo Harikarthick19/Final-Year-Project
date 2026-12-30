@@ -5,9 +5,17 @@ import { BRAND_CONFIG } from "@/config/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: `${BRAND_CONFIG.productName} | Warehouse Shipment Tracking`,
+  title: `${BRAND_CONFIG.productName} | ${BRAND_CONFIG.shortTagline}`,
   description:
-    "Warehouse shipment tracking, driver verification, live route updates, and customer parcel tracking by Sarbajira Software Systems.",
+    "LogiCore — Intelligent Logistics and Shipment Tracking Platform with real-time driver verification, telemetry, and customer parcel tracking.",
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: `${BRAND_CONFIG.productName} | ${BRAND_CONFIG.shortTagline}`,
+    description:
+      "Intelligent Logistics and Shipment Tracking Platform with browser-based driver calling, multilingual verification, and live telemetry.",
+    siteName: BRAND_CONFIG.productName,
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -16,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -26,7 +34,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] antialiased dark:bg-[#101114] dark:text-[#F5F5F7]"
+        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased"
         style={
           {
             "--font-inter": '"Inter"',

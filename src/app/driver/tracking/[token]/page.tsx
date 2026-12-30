@@ -10,6 +10,7 @@ import {
   Truck,
 } from "lucide-react";
 import { requestBrowserGpsFix } from "@/adapters/gpsSourceAdapter";
+import { SpatialBackdrop } from "@/components/layout/SpatialBackdrop";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ShipmentStatusBadge } from "@/components/ui/status-badge";
@@ -31,9 +32,20 @@ export default function DriverTrackingMobilePage() {
   const markShipmentDelivered = useLogisticsStore((s) => s.markShipmentDelivered);
 
   const [status, setStatus] = React.useState<
-    "idle" | "waiting" | "active" | "denied" | "unavailable"
+    "idle" | "waiting" | "active" | "denied" | "unavailable" | "stopped"
   >("idle");
   const [statusText, setStatusText] = React.useState("");
+  const [tabHiddenWarn, setTabHiddenWarn] = React.useState(false);
+
+  React.useEffect(() => {
+    const onVis = () => {
+      if (document.hidden && status === "active") {
+        setTabHiddenWarn(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [status]);
 
   if (!mounted) return null;
 
@@ -44,7 +56,8 @@ export default function DriverTrackingMobilePage() {
 
   if (!assignment || !shipment) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] p-6 text-center text-sm text-[#6E6E73] dark:bg-[#101114]">
+      <div className="relative min-h-screen p-6 text-center text-sm text-[#526075] dark:text-[#94A3B8]">
+        <SpatialBackdrop />
         Tracking link not found.
       </div>
     );
@@ -91,10 +104,11 @@ export default function DriverTrackingMobilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] px-4 py-6 dark:bg-[#101114]">
+    <div className="relative min-h-screen px-4 py-6">
+      <SpatialBackdrop />
       <div className="mx-auto max-w-md space-y-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D1D1F] text-white dark:bg-[#409CFF] dark:text-[#101114]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#38BDF8] text-white shadow-md">
             <Truck className="h-5 w-5" />
           </div>
           <div>
@@ -148,6 +162,27 @@ export default function DriverTrackingMobilePage() {
               >
                 <LocateFixed className="h-5 w-5" /> Enable Shipment Tracking
               </Button>
+
+              {status === "active" && (
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => {
+                    denyLocationConsent(token, "Driver stopped location sharing");
+                    setStatus("stopped");
+                    setStatusText("Location sharing stopped by driver.");
+                  }}
+                >
+                  Stop Sharing Location
+                </Button>
+              )}
+
+              {tabHiddenWarn && (
+                <div className="rounded-xl border border-amber-400/35 bg-amber-500/15 p-3 text-xs text-amber-200">
+                  Browser tab was hidden or phone locked — browser GPS pauses in background. Keep this page active or use vehicle hardware GPS.
+                </div>
+              )}
 
               {!isDone && assignment.status === "ACTIVE" && (
                 <Button

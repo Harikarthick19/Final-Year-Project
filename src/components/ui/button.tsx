@@ -4,24 +4,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer dark:focus-visible:ring-[#409CFF]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer dark:focus-visible:ring-[#38BDF8]",
   {
     variants: {
       variant: {
         default:
-          "bg-[#1D1D1F] text-white hover:bg-[#2c2c2e] dark:bg-[#F5F5F7] dark:text-[#101114] dark:hover:bg-white",
+          "bg-gradient-to-b from-[#1E293B] to-[#0F172A] text-white shadow-[0_8px_20px_-6px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_12px_26px_-6px_rgba(15,23,42,0.6)] dark:from-[#F8FAFC] dark:to-[#E2E8F0] dark:text-[#0F172A]",
         primary:
-          "bg-[#0071E3] text-white hover:bg-[#0062c4] shadow-xs dark:bg-[#409CFF] dark:text-[#101114] dark:hover:bg-[#5caeff]",
+          "bg-gradient-to-r from-[#0071E3] via-[#0EA5E9] to-[#0284C7] text-white shadow-[0_10px_24px_-6px_rgba(14,165,233,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_14px_30px_-6px_rgba(14,165,233,0.8)]",
         secondary:
-          "bg-[#E5E5EA]/70 text-[#1D1D1F] hover:bg-[#E5E5EA] dark:bg-[#23262B] dark:text-[#F5F5F7] dark:hover:bg-[#2c3037]",
+          "border border-white/60 bg-slate-200/75 text-[#0F172A] backdrop-blur-md shadow-xs hover:bg-slate-200 dark:border-white/10 dark:bg-white/10 dark:text-[#F8FAFC] dark:hover:bg-white/15",
         outline:
-          "border border-[#E5E5EA] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7] dark:border-[#2A2D34] dark:bg-[#1A1C20] dark:text-[#F5F5F7] dark:hover:bg-[#23262B]",
+          "border border-slate-200/90 bg-white/85 text-[#0F172A] backdrop-blur-md shadow-[0_4px_12px_-4px_rgba(15,23,42,0.08)] hover:border-[#0071E3]/35 hover:bg-white dark:border-white/12 dark:bg-[#161D2F]/80 dark:text-[#F8FAFC] dark:hover:border-sky-400/35 dark:hover:bg-[#1D263C]",
         ghost:
-          "text-[#6E6E73] hover:bg-[#E5E5EA]/60 hover:text-[#1D1D1F] dark:text-[#A1A1AA] dark:hover:bg-[#23262B] dark:hover:text-[#F5F5F7]",
+          "text-[#526075] hover:bg-slate-200/60 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-white/10 dark:hover:text-white",
         destructive:
-          "bg-[#DC2626] text-white hover:bg-[#b91c1c] dark:bg-[#F87171] dark:text-[#101114]",
+          "bg-gradient-to-r from-[#DC2626] to-[#EF4444] text-white shadow-[0_10px_22px_-6px_rgba(220,38,38,0.5)] hover:shadow-[0_14px_28px_-6px_rgba(220,38,38,0.7)]",
         success:
-          "bg-[#16865C] text-white hover:bg-[#12704d] dark:bg-[#34D399] dark:text-[#101114]",
+          "bg-gradient-to-r from-[#16865C] to-[#10B981] text-white shadow-[0_10px_22px_-6px_rgba(16,185,129,0.5)] hover:shadow-[0_14px_28px_-6px_rgba(16,185,129,0.7)]",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FileText, KeyRound, MapPin, Navigation, Package, Truck } from "lucide-react";
+import { SpatialBackdrop } from "@/components/layout/SpatialBackdrop";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ShipmentStatusBadge } from "@/components/ui/status-badge";
@@ -37,17 +38,19 @@ export default function DriverAssignmentMobilePage() {
 
   if (!assignment || !shipment) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] p-6 text-center text-sm text-[#6E6E73] dark:bg-[#101114]">
+      <div className="relative min-h-screen p-6 text-center text-sm text-[#526075] dark:text-[#94A3B8]">
+        <SpatialBackdrop />
         Assignment link not found or expired.
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] px-4 py-6 dark:bg-[#101114]">
+    <div className="relative min-h-screen px-4 py-6">
+      <SpatialBackdrop />
       <div className="mx-auto max-w-md space-y-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D1D1F] text-white dark:bg-[#409CFF] dark:text-[#101114]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#38BDF8] text-white shadow-md">
             <Truck className="h-5 w-5" />
           </div>
           <div>

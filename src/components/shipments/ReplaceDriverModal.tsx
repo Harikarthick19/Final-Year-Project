@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { adminVoiceFetch } from "@/lib/voiceConnectClient";
 import { useLogisticsStore } from "@/stores/logisticsStore";
 
 interface ReplaceDriverModalProps {
@@ -89,10 +90,21 @@ export function ReplaceDriverModal({
 
   const handleStartVerification = () => {
     if (!selectedDriverId || !reason.trim()) return;
+    const prevDriverId = shipment.assignedDriverId;
     const res = reassignDriver(shipment.id, {
       newDriverId: selectedDriverId,
       reason: reason.trim(),
     });
+    if (res.ok && prevDriverId) {
+      void adminVoiceFetch("/api/voice-connect/reassign", {
+        method: "POST",
+        body: JSON.stringify({
+          shipment_id: shipment.id,
+          previous_driver_id: prevDriverId,
+          reason: reason.trim(),
+        }),
+      }).catch(() => {});
+    }
     if (res.ok) {
       setHandoverToken(res.trackingToken ?? null);
       setHandoverChallengeId(res.challengeId ?? null);

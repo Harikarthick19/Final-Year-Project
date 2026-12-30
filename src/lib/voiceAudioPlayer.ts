@@ -39,6 +39,8 @@ export function stopVoicePlayback(): void {
     sharedAudioEl.onended = null;
     sharedAudioEl.onerror = null;
     sharedAudioEl.pause();
+    sharedAudioEl.removeAttribute("src");
+    sharedAudioEl.load();
   }
   if (activeBlobUrl) {
     URL.revokeObjectURL(activeBlobUrl);
@@ -107,9 +109,20 @@ export function playPhrasesSequentially(params: {
   const shortLang = locale.split("-")[0] ?? "en";
 
   // Slightly faster yet crystal clear pacing
-  const audioRate = pace === "clear" ? 0.96 : 1.06;
-  const synthRate = pace === "clear" ? 0.88 : 0.98;
-  const pauseMs = pace === "clear" ? 340 : 220;
+  const audioRate = pace === "clear" ? 1.04 : 1.12;
+  const synthRate = pace === "clear" ? 0.96 : 1.06;
+  const pauseMs = pace === "clear" ? 200 : 130;
+
+  const prefetched = new Map<number, Promise<Response | null>>();
+  const fetchPhrase = (i: number): Promise<Response | null> => {
+    if (i >= phrases.length) return Promise.resolve(null);
+    const hit = prefetched.get(i);
+    if (hit) return hit;
+    const url = `/api/tts?lang=${encodeURIComponent(shortLang)}&text=${encodeURIComponent(phrases[i]!)}`;
+    const req = fetch(url).catch(() => null);
+    prefetched.set(i, req);
+    return req;
+  };
 
   const playIndex = async (idx: number) => {
     if (playId !== activePlayId) return;
@@ -121,6 +134,10 @@ export function playPhrasesSequentially(params: {
 
     const phrase = phrases[idx]!;
     onPhraseStart?.(idx);
+    // Warm up next phrase immediately so transitions stay smooth and brisk
+    if (idx + 1 < phrases.length) {
+      void fetchPhrase(idx + 1);
+    }
 
     const advance = () => {
       if (playId !== activePlayId) return;
@@ -131,13 +148,9 @@ export function playPhrasesSequentially(params: {
 
     const audio = getSharedAudio();
     if (audio) {
-      const ttsUrl = `/api/tts?lang=${encodeURIComponent(
-        shortLang
-      )}&text=${encodeURIComponent(phrase)}`;
-
       try {
-        const resp = await fetch(ttsUrl);
-        if (!resp.ok || playId !== activePlayId) {
+        const resp = await fetchPhrase(idx);
+        if (!resp || !resp.ok || playId !== activePlayId) {
           if (playId === activePlayId) {
             speakWithBrowserFallback(phrase, locale, synthRate, playId, advance);
           }

@@ -5,6 +5,7 @@
   "description": "Final Year Project — Enterprise AI-Powered Warehouse Shipment Tracking & Logistics Management Platform",
   "scripts": {
     "dev": "next dev",
+    "dev:mobile": "node scripts/start-mobile-dev.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

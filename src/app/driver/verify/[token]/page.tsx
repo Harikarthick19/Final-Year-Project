@@ -13,9 +13,9 @@ import {
   Truck,
 } from "lucide-react";
 import { requestBrowserGpsFix } from "@/adapters/gpsSourceAdapter";
+import { SpatialBackdrop } from "@/components/layout/SpatialBackdrop";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { SimulationBadge } from "@/components/ui/status-badge";
 import { AiVoiceCallSimulator } from "@/components/verification/AiVoiceCallSimulator";
 import { BRAND_CONFIG } from "@/config/brand";
 import { useMounted } from "@/hooks/useMounted";
@@ -56,6 +56,9 @@ export default function DriverVerifyMobilePage() {
     "idle" | "waiting" | "active" | "denied" | "unavailable"
   >("idle");
   const [gpsMessage, setGpsMessage] = React.useState("");
+  const [textScale, setTextScale] = React.useState<"normal" | "large" | "xl">("normal");
+  const [method, setMethod] = React.useState<"SILENT_WEB" | "VOICE_DTMF" | "WAREHOUSE_QR" | "ASSISTED">("SILENT_WEB");
+  const [dtmfStatus, setDtmfStatus] = React.useState<string>("");
 
   if (!mounted) return null;
 
@@ -78,7 +81,8 @@ export default function DriverVerifyMobilePage() {
 
   if (!assignment || !shipment) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] px-4 py-12 dark:bg-[#101114]">
+      <div className="relative min-h-screen px-4 py-12">
+        <SpatialBackdrop />
         <div className="mx-auto max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-8 text-center dark:border-[#2A2D34] dark:bg-[#1A1C20]">
           <AlertCircle className="mx-auto h-10 w-10 text-[#DC2626]" />
           <h1 className="mt-3 font-display text-xl font-bold">
@@ -215,11 +219,16 @@ export default function DriverVerifyMobilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] px-4 py-6 dark:bg-[#101114]">
+    <div
+      className={`relative min-h-screen px-4 py-6 ${
+        textScale === "xl" ? "text-lg" : textScale === "large" ? "text-base" : "text-sm"
+      }`}
+    >
+      <SpatialBackdrop />
       <div className="mx-auto max-w-md space-y-5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D1D1F] text-white dark:bg-[#409CFF] dark:text-[#101114]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0071E3] via-[#0EA5E9] to-[#38BDF8] text-white shadow-md">
               <Truck className="h-5 w-5" />
             </div>
             <div>
@@ -227,12 +236,124 @@ export default function DriverVerifyMobilePage() {
                 {BRAND_CONFIG.productName}
               </p>
               <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
-                Confirm your shipment
+                Accessible Pickup Verification
               </p>
             </div>
           </div>
-          {challenge?.isSimulation && <SimulationBadge />}
+          <div className="flex items-center gap-1" role="group" aria-label="Text size">
+            {(["normal", "large", "xl"] as const).map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setTextScale(sz)}
+                className={`rounded-lg border px-2 py-1 text-xs font-semibold ${
+                  textScale === sz
+                    ? "border-[#0071E3] bg-[#0071E3] text-white"
+                    : "border-white/20 bg-white/10 text-slate-300"
+                }`}
+              >
+                {sz === "normal" ? "A" : sz === "large" ? "A+" : "A++"}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* 6-Language Switcher + Reviewed Indicator */}
+        {challenge && (
+          <Card>
+            <CardContent className="space-y-2 p-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold">Language / மொழி / भाषा</span>
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px]">
+                  {["English", "Tamil", "Hindi"].includes(challenge.language)
+                    ? "Reviewed translation"
+                    : "Draft translation"}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(["English", "Tamil", "Hindi", "Telugu", "Malayalam", "Kannada"] as DriverLanguage[]).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => changeVerificationLanguage(challenge.id, lang)}
+                    className={`min-h-9 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                      challenge.language === lang
+                        ? "border-[#0071E3] bg-[#0071E3] text-white"
+                        : "border-white/15 bg-white/[0.05] text-slate-300"
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Use Another Method Switcher */}
+        <Card>
+          <CardContent className="space-y-2.5 p-4">
+            <div className="text-xs font-semibold">
+              Verification Channel (Use another method)
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: "SILENT_WEB", label: "Silent SMS / Web" },
+                { id: "VOICE_DTMF", label: "Voice / DTMF (1–5)" },
+                { id: "WAREHOUSE_QR", label: "Warehouse QR" },
+                { id: "ASSISTED", label: "Staff Assisted" },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setMethod(m.id as typeof method)}
+                  className={`min-h-11 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    method === m.id
+                      ? "border-sky-400 bg-sky-500/20 text-white"
+                      : "border-white/15 bg-white/[0.04] text-slate-300"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            {method === "VOICE_DTMF" && (
+              <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs">
+                <p>Visual Keypad Guide: 1 Accept • 2 Decline • 3 Repeat • 4 Language • 5 Help (Answering alone never releases cargo)</p>
+                <div className="flex gap-1.5">
+                  {[
+                    { d: "1", msg: "Accepted assignment — enter pickup code below to verify." },
+                    { d: "2", msg: "Declined assignment — dispatch notified." },
+                    { d: "3", msg: "Instructions repeated visually and via audio." },
+                    { d: "4", msg: "Use the language pills above to switch." },
+                    { d: "5", msg: "Warehouse supervisor assistance requested." },
+                  ].map((k) => (
+                    <Button key={k.d} type="button" size="sm" variant="outline" onClick={() => setDtmfStatus(k.msg)}>
+                      {k.d}
+                    </Button>
+                  ))}
+                </div>
+                {dtmfStatus && <p className="font-semibold text-sky-300">{dtmfStatus}</p>}
+              </div>
+            )}
+            {method === "WAREHOUSE_QR" && (
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs">
+                <div className="font-semibold text-white">Time-Limited Warehouse QR &amp; Short Code</div>
+                <p className="mt-1 text-slate-300">
+                  Bound to {shipment.trackingId} &amp; {vehicle?.registrationNumber ?? "assigned vehicle"}. Scan at the warehouse gate or enter your short code in the form below. Zero personal details are encoded in the QR.
+                </p>
+              </div>
+            )}
+            {method === "ASSISTED" && (
+              <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <div className="font-semibold">Accessible Two-Person Warehouse Exception</div>
+                <p className="mt-1">
+                  If your phone has no battery, no signal, or an inaccessible keypad, a warehouse employee verifies your identity and vehicle while a different manager approves release. Recorded separately as &quot;Approved exception&quot;.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {isRevoked && (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626] dark:border-[#F87171]/30 dark:bg-[#F87171]/10 dark:text-[#F87171]">
@@ -347,7 +468,7 @@ export default function DriverVerifyMobilePage() {
                         aria-label={`Verification digit ${idx + 1}`}
                         onChange={(e) => handleDigitChange(idx, e.target.value)}
                         onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                        className="h-14 w-14 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] text-center font-display text-2xl font-bold text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0071E3] dark:border-[#2A2D34] dark:bg-[#23262B] dark:text-[#F5F5F7]"
+                        className="h-14 w-14 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] text-center font-display text-2xl font-bold text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0071E3] dark:border-[#2A2D34] dark:bg-[#23262B] dark:text-[#F5F5F7] dark:focus:border-[#38BDF8] dark:focus:bg-[#1B2438] dark:focus:text-white"
                       />
                     ))}
                   </div>

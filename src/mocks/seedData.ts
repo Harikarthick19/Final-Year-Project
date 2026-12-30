@@ -142,9 +142,9 @@ function buildRouteWaypoints(
 
 export function createSeedDataset(): SeedDataset {
   const organization: Organization = {
-    id: "org_sarbajira_01",
-    name: "Sarbajira Software Systems — Logistics Division",
-    slug: "sarbajira-logistics",
+    id: "org_logicore_01",
+    name: "LogiCore — Logistics Operations",
+    slug: "logicore-logistics",
     region: "Tamil Nadu, India",
     timezone: "Asia/Kolkata",
     active: true,
@@ -435,7 +435,7 @@ export function createSeedDataset(): SeedDataset {
         assignedAt: createdAt,
         activatedAt: isVerificationPending ? null : hoursAgoIso(1.5),
         endedAt: null,
-        assignedBy: "Priya Natarajan (Operations Lead)",
+        assignedBy: "Nithish (Operations Lead)",
       });
 
       const demoOtp = String(4800 + ((i * 73) % 900)).slice(0, 4);
@@ -553,7 +553,7 @@ export function createSeedDataset(): SeedDataset {
         assignedAt: createdAt,
         activatedAt: createdAt,
         endedAt: status === "DELIVERED" ? expectedDeliveryAt : null,
-        assignedBy: "Priya Natarajan (Operations Lead)",
+        assignedBy: "Nithish (Operations Lead)",
       });
     }
 
@@ -716,7 +716,7 @@ export function createSeedDataset(): SeedDataset {
         recipientMaskedContact: maskMobile(customerMobile),
         type: "SHIPMENT_DELIVERED",
         channel: "SMS",
-        message: `Your shipment ${trackingId} has been delivered to ${dest.city}. Thank you for shipping with Sarbajira Logistics.`,
+        message: `Your shipment ${trackingId} has been delivered to ${dest.city}. Thank you for shipping with LogiCore.`,
         status: "DELIVERED",
         timestamp: expectedDeliveryAt,
         isSimulation: true,
@@ -730,7 +730,7 @@ export function createSeedDataset(): SeedDataset {
       id: "aud_001",
       timestamp: hoursAgoIso(2.4),
       actorId: "usr_ops_01",
-      actorName: "Priya Natarajan",
+      actorName: "Nithish",
       actorRole: "OPERATIONS_MANAGER",
       action: "AUTH_SESSION_ESTABLISHED",
       entityType: "AUTH",
